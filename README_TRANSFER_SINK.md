@@ -70,7 +70,7 @@ BUILD_JOB_ID=$(sbatch --parsable \
   scripts/slurm/build_container.sbatch)
 echo "Build job: $BUILD_JOB_ID"
 squeue -j "$BUILD_JOB_ID"
-tail -f "ts_build-${BUILD_JOB_ID}.out"
+tail -F "ts_build-${BUILD_JOB_ID}.out"
 ```
 
 Press Ctrl-C to stop following the log; that does not cancel the build. Use
