@@ -37,45 +37,65 @@ The branch starts from Reset-Distill commit
 See [IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md) for the exact changes and
 upstream defects found during the audit.
 
-## Publish and clone on Narval
+## Clone on Narval
 
-From this local folder, create an empty remote repository and then run:
-
-```bash
-git status
-git add .
-git commit -m "Implement transfer-sink critic-reset MVP"
-git remote add origin git@github.com:YOUR_USER/Transfer-Sink.git
-git push -u origin codex/transfer-sink-mvp
-```
-
-On Narval:
+On Narval, clone the published repository:
 
 ```bash
 cd "$HOME"
-git clone --branch codex/transfer-sink-mvp \
-  git@github.com:YOUR_USER/Transfer-Sink.git
-cd Transfer-Sink
+git clone https://github.com/andrewahn-ubc/transfer-sinks.git
+cd transfer-sinks
 export TRANSFER_SINK_REPO="$PWD"
 ```
 
-Use your institution's preferred HTTPS URL instead if SSH credentials are not
-configured on Narval.
+If it is already cloned, update it with `git pull --ff-only origin main`.
 
 ## Build the pinned environment on Narval
 
-The image is built under `$SCRATCH`, not `$HOME`:
+The old three-hour interactive allocation was too short for a cold build of the
+authors' exported environment. It explicitly installed a complete CUDA developer
+toolkit, profilers, samples, and a second CUDA runtime even though the container
+already has CUDA 11.6 and PyTorch's CUDA 11.6 runtime. The Narval environment now
+omits those build-time-only packages while preserving the pinned Python, PyTorch,
+Gym, MetaWorld, MuJoCo, and NumPy versions.
+
+Use the CPU batch build below. It allows 12 hours, does not consume a GPU, writes a
+Slurm log, and builds the image under `$SCRATCH` rather than `$HOME`:
 
 ```bash
 cd "$TRANSFER_SINK_REPO"
-bash scripts/build_container.sh
+export ALLIANCE_ACCOUNT="def-YOUR_PI"
+BUILD_JOB_ID=$(sbatch --parsable \
+  --account="$ALLIANCE_ACCOUNT" \
+  scripts/slurm/build_container.sbatch)
+echo "Build job: $BUILD_JOB_ID"
+squeue -j "$BUILD_JOB_ID"
+tail -f "ts_build-${BUILD_JOB_ID}.out"
 ```
 
-The build script creates `$SCRATCH/containers/transfer-sink-v2.sif`, runs
-`pytest -q` inside that image, and performs a CPU environment validation. Building
-requires internet access; completed training jobs do not.
+Press Ctrl-C to stop following the log; that does not cancel the build. Use
+`sacct -j "$BUILD_JOB_ID" --format=JobID,State,Elapsed,ExitCode` to check the final
+status. The build script creates `$SCRATCH/containers/transfer-sink-v2.sif` only
+after `pytest -q` and CPU environment validation pass. Its Apptainer base-image
+cache survives a timeout, so resubmitting the same batch command can reuse those
+layers. Building requires internet access; completed training jobs do not.
 
-Then request a scheduled/interative A100 MIG allocation and validate GPU access:
+If you prefer an interactive allocation, use the same larger resources:
+
+```bash
+salloc \
+  --account="$ALLIANCE_ACCOUNT" \
+  --time=12:00:00 \
+  --cpus-per-task=8 \
+  --mem=32G
+srun --pty bash
+cd "$TRANSFER_SINK_REPO"
+bash scripts/build_container.sh
+exit
+```
+
+After the CPU build succeeds, request a scheduled/interactive A100 MIG allocation
+and validate GPU access:
 
 ```bash
 module load apptainer

@@ -37,7 +37,7 @@ From: nvidia/cuda:11.6.2-cudnn8-runtime-ubuntu20.04
     export MUJOCO_GL=osmesa
     export PYOPENGL_PLATFORM=osmesa
     /opt/conda/envs/RL/bin/python -c \
-        "import gym, metaworld, mujoco, mujoco_py, numpy, torch, yaml; print('environment imports verified')"
+        "import gym, metaworld, mujoco, mujoco_py, numpy, ray, torch, yaml; print('environment imports verified')"
 
 %environment
     export PATH=/opt/conda/envs/RL/bin:/opt/conda/bin:$PATH
@@ -54,4 +54,4 @@ From: nvidia/cuda:11.6.2-cudnn8-runtime-ubuntu20.04
 
 %test
     /opt/conda/envs/RL/bin/python -c \
-        "import gym, importlib_metadata, metaworld, mujoco, mujoco_py, numpy, torch, yaml; assert gym.__version__ == '0.26.2'; assert importlib_metadata.version('metaworld') == '0.1.0'"
+        "import gym, importlib_metadata, metaworld, mujoco, mujoco_py, numpy, ray, torch, yaml; assert gym.__version__ == '0.26.2'; assert importlib_metadata.version('metaworld') == '0.1.0'; assert torch.__version__ == '1.13.1+cu116'; assert torch.version.cuda == '11.6'"

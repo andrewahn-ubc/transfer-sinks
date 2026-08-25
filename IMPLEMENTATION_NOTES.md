@@ -56,12 +56,29 @@ warm-up RNG, and evaluation episode seeds.
 ### Environment dependencies
 
 The official `environment.yaml` omits packages imported by the vendored Garage tree
-(`akro` and `dowel`) and does not include the required test/plot tools. The Narval
-copy preserves the official pins, removes the machine-specific `prefix`, and adds
-only `akro==0.0.8`, `dowel==0.0.4`, `pytest==7.4.4`, `matplotlib==3.5.3`, and
-`tabulate==0.9.0`. The container also installs the MuJoCo 2.1 binary expected by
+(`akro` and `dowel`) and does not include the required test/plot tools. The original
+file remains unchanged. The Narval copy removes its machine-specific `prefix`, adds
+`akro==0.0.8`, `dowel==0.0.4`, `pytest==7.4.4`, `matplotlib==3.5.3`, and
+`tabulate==0.9.0`, and preserves the required scientific pins.
+
+After a cold build exceeded a three-hour allocation, the Narval copy was audited for
+redundant CUDA packages. The pinned Conda PyTorch binary depends on the
+`pytorch-cuda=11.6` metapackage, which in turn installs the complete CUDA compiler,
+profiler, developer-header, and sample stack. The container now installs the
+official `torch==1.13.1+cu116` wheel instead. That wheel and Apptainer's `--nv`
+driver injection provide the CUDA 11.6 runtime without the development toolkit. No
+experiment code compiles CUDA. Unused torchaudio, torchvision, FFmpeg, Ultralytics,
+and OpenCV packages were also removed; the scientific versions of Python, PyTorch,
+Gym, MetaWorld, MuJoCo, and NumPy are unchanged. `ray==2.2.0` was added because the
+vendored Garage sampler package imports its Ray sampler eagerly.
+
+The container still installs the MuJoCo 2.1 binary expected by
 `mujoco-py==2.1.2.14`, exports its explicit discovery path, and uses OSMesa for
 headless operation.
+
+Container creation is submitted as a 12-hour, eight-CPU, 32-GB CPU-only Slurm job.
+It builds and validates a temporary image, then atomically publishes the final SIF;
+a timeout or failed validation cannot overwrite an existing valid image.
 
 ## Training semantics
 
