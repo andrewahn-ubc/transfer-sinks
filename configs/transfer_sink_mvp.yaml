@@ -1,0 +1,54 @@
+experiment:
+  name: transfer_sink_mvp
+  smoke: false
+  seeds: [0, 1, 2]
+  conditions:
+    - scratch
+    - carry_all
+    - carry_actor_reset_critic
+
+source:
+  task_name: sweep-into-v2
+  task_index: 46
+  total_steps: 3000000
+  initial_random_steps: 10000
+
+target:
+  task_name: push-wall-v2
+  task_index: 39
+  total_steps: 3000000
+  initial_random_steps: 10000
+
+algorithm:
+  name: sac
+  hidden_sizes: [256, 256]
+  activation: relu
+  actor_lr: 0.0003
+  critic_lr: 0.0003
+  gamma: 0.99
+  target_tau: 0.005
+  replay_capacity: 1000000
+  batch_size: 64
+  updates_per_env_step: 1
+  automatic_entropy_tuning: true
+
+evaluation:
+  interval_steps: 100000
+  episodes: 50
+  deterministic_policy: true
+  evaluate_at_step_zero: true
+
+checkpointing:
+  interval_steps: 100000
+  keep_latest: true
+  keep_final: true
+
+logging:
+  csv: true
+  jsonl: true
+  tensorboard: false
+  wandb: false
+
+runtime:
+  max_episode_length: 500
+  rendering: false

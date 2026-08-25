@@ -1,5 +1,9 @@
 # Prevalence of Negative Transfer in Continual Reinforcement Learning: Analyses and a Simple Baseline
 
+> This fork adds a reproducible Narval MVP for the `sweep-into-v2 → push-wall-v2`
+> critic-reset mechanism test. Start with
+> [README_TRANSFER_SINK.md](README_TRANSFER_SINK.md); upstream documentation follows.
+
 ---
 
 This repository contains official code implementation of "Prevalence of Negative Transfer in Continual Reinforcement Learning: Analyses and a Simple Baseline".

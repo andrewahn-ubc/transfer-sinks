@@ -1,0 +1,14 @@
+# Experiment outputs are large and belong on $SCRATCH.
+transfer_sink_mvp/
+transfer_sink_smoke/
+*.sif
+*.out
+*.err
+
+# Local tooling.
+.pytest_cache/
+.venv/
+.test-venv/
+__pycache__/
+*.py[cod]
+.DS_Store

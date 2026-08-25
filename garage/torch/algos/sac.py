@@ -327,7 +327,7 @@ class SAC(RLAlgorithm):
                 qf1_model_name = 'qf1_metaworld_sac_{}_3000000_{}.pt'
                 target_qf1_model_name = 'target_qf1_metaworld_sac_{}_3000000_{}.pt'
                 qf2_model_name = 'qf2_metaworld_sac_{}_3000000_{}.pt'
-                target_qf2_model_name = 'target_qf1_metaworld_sac_{}_3000000_{}.pt'
+                target_qf2_model_name = 'target_qf2_metaworld_sac_{}_3000000_{}.pt'
                 if crelu:
                     policy_model_name = 'policy_CReLU_metaworld_sac_{}_3000000_{}.pt'
                     qf1_model_name = 'qf1_CReLU_metaworld_sac_{}_3000000_{}.pt'

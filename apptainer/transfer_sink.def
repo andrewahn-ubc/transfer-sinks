@@ -1,0 +1,57 @@
+Bootstrap: docker
+From: nvidia/cuda:11.6.2-cudnn8-runtime-ubuntu20.04
+
+%labels
+    Author Transfer Sink MVP
+    Upstream-Reset-Distill 0fa3158f6f0f41631a57e27b6c3243cffe74f957
+    MetaWorld 0.1.0
+
+%files
+    apptainer/environment-narval.yml /opt/transfer-sink/environment.yml
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        bash bzip2 ca-certificates curl git build-essential patchelf \
+        libegl1 libgl1 libgl1-mesa-dev libglew-dev libglfw3 libglfw3-dev \
+        libosmesa6 libosmesa6-dev libx11-6 libxcursor1 libxi6 libxinerama1 \
+        libxrandr2 libxrender1
+    rm -rf /var/lib/apt/lists/*
+
+    mkdir -p /opt/mujoco
+    curl -fsSL -o /tmp/mujoco210.tar.gz \
+        https://mujoco.org/download/mujoco210-linux-x86_64.tar.gz
+    tar -xzf /tmp/mujoco210.tar.gz -C /opt/mujoco
+    rm /tmp/mujoco210.tar.gz
+
+    curl -fsSL -o /tmp/miniforge.sh \
+        https://github.com/conda-forge/miniforge/releases/download/23.3.1-0/Mambaforge-23.3.1-0-Linux-x86_64.sh
+    bash /tmp/miniforge.sh -b -p /opt/conda
+    rm /tmp/miniforge.sh
+    /opt/conda/bin/mamba env create -f /opt/transfer-sink/environment.yml
+    /opt/conda/bin/conda clean -afy
+
+    export MUJOCO_PY_MUJOCO_PATH=/opt/mujoco/mujoco210
+    export LD_LIBRARY_PATH=/opt/mujoco/mujoco210/bin:${LD_LIBRARY_PATH:-}
+    export MUJOCO_GL=osmesa
+    export PYOPENGL_PLATFORM=osmesa
+    /opt/conda/envs/RL/bin/python -c \
+        "import gym, metaworld, mujoco, mujoco_py, numpy, torch, yaml; print('environment imports verified')"
+
+%environment
+    export PATH=/opt/conda/envs/RL/bin:/opt/conda/bin:$PATH
+    export PYTHONNOUSERSITE=1
+    export WANDB_MODE=disabled
+    export MUJOCO_PY_MUJOCO_PATH=/opt/mujoco/mujoco210
+    export LD_LIBRARY_PATH=/opt/mujoco/mujoco210/bin:$LD_LIBRARY_PATH
+    export MUJOCO_GL=osmesa
+    export PYOPENGL_PLATFORM=osmesa
+    export MPLBACKEND=Agg
+
+%runscript
+    exec /opt/conda/envs/RL/bin/python "$@"
+
+%test
+    /opt/conda/envs/RL/bin/python -c \
+        "import gym, importlib_metadata, metaworld, mujoco, mujoco_py, numpy, torch, yaml; assert gym.__version__ == '0.26.2'; assert importlib_metadata.version('metaworld') == '0.1.0'"
