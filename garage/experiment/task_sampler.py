@@ -4,8 +4,14 @@ import abc
 import copy
 import math
 import gym
-import deepmind_lab
 from dm_control import suite
+
+try:
+    import deepmind_lab
+except ImportError:
+    # DeepMind Lab is not distributed on PyPI. It is optional for this fork's
+    # MetaWorld-only Narval MVP and is checked explicitly in the dmlab branch.
+    deepmind_lab = None
 
 import numpy as np
 
@@ -542,6 +548,12 @@ class CLTaskSampler(TaskSampler):
                 updates.append(env)
 
         elif self._env_type == 'dmlab':
+
+            if deepmind_lab is None:
+                raise ImportError(
+                    'DeepMind Lab is required only for env_type="dmlab". '
+                    'Build and install it from its upstream source before '
+                    'using that environment type.')
 
             LEVELS = ['lt_chasm', 
                       'lt_hallway_slope',

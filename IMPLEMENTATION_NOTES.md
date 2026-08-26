@@ -1,5 +1,14 @@
 # Implementation notes
 
+## Narval container dependency exception
+
+`deepmind-lab==1.0` was removed from the Narval-specific pip manifest because
+DeepMind Lab does not publish that package/version on PyPI, causing every
+Apptainer build to fail during `mamba env create`. The transfer-sink MVP uses
+MetaWorld only, so Garage now treats DeepMind Lab as an optional import and
+raises an explicit error only when `env_type="dmlab"` is requested. The
+upstream `environment.yaml` remains unchanged.
+
 ## Provenance
 
 - Official repository: `https://github.com/hongjoon0805/Reset-Distill.git`

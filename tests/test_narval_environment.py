@@ -46,6 +46,27 @@ def test_scientific_environment_pins_are_preserved():
     assert "ray==2.2.0" in pip_dependencies
 
 
+def test_unpublished_deepmind_lab_is_not_requested_from_pypi():
+    manifest = yaml.safe_load(
+        (ROOT / "apptainer" / "environment-narval.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    pip_dependencies = next(
+        item["pip"]
+        for item in manifest["dependencies"]
+        if isinstance(item, dict)
+    )
+
+    assert "deepmind-lab==1.0" not in pip_dependencies
+
+    task_sampler = (
+        ROOT / "garage" / "experiment" / "task_sampler.py"
+    ).read_text(encoding="utf-8")
+    assert "try:\n    import deepmind_lab\nexcept ImportError:" in task_sampler
+    assert "if deepmind_lab is None:" in task_sampler
+
+
 def test_unused_cuda_developer_stack_is_not_pinned():
     names = _conda_package_names()
 
